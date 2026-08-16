@@ -452,6 +452,9 @@ class PopupService extends AbstractService
 
     public function verifyCode(?string $code): ?bool
     {
+        // Поле code может содержать \n по краям, которые попадают в БД через refreshStatuses
+        $code = trim($code);
+
         if (empty($code)) {
 
             return null;
@@ -514,9 +517,7 @@ class PopupService extends AbstractService
 
             if (is_array($items)) {
                 foreach ($items as $item) {
-                    $c = $item->getGsMarkCodeNormalized();
-
-                    if ($c == json_decode('"' . $code . '"')) {
+                    if ($item->getName() == $position->getName()) {
                         if ($item->getStatus() == MarkVerifyItem::MARK_SUCCESS) {
                             return true;
                         } else {
