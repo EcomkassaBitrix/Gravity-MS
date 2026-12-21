@@ -38,9 +38,13 @@ class Check
      */
     private ?Receipt $receipt = null;
 
-    public function __construct()
+    /**
+     * @param string|null $entityType Тип сущности МойСклад
+     * @param string|null $documentId Идентификатор документа МойСклад
+     */
+    public function __construct(?string $entityType = null, ?string $documentId = null)
     {
-        $externalId = $this->fetchExternalId();
+        $externalId = $this->fetchExternalId($entityType, $documentId);
         $this->setExternalId($externalId);
 
         $timestamp = new DateTimeImmutable();
@@ -102,11 +106,17 @@ class Check
     /**
      * Генерирует и возвращает внешний идентификатор
      *
+     * @param string|null $entityType Тип сущности МойСклад
+     * @param string|null $documentId Идентификатор документа МойСклад
      * @return string внешний идентификатор
      */
-    public function fetchExternalId(): string
+    public function fetchExternalId(?string $entityType = null, ?string $documentId = null): string
     {
-        return mt_rand(0, time());
+        if (!empty($entityType) && !empty($documentId)) {
+            return sprintf('MS-ECOM-%s-%s', $entityType, $documentId);
+        }
+
+        return (string)mt_rand(0, time());
     }
     
     /**
