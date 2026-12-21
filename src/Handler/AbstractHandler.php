@@ -110,6 +110,7 @@ abstract class AbstractHandler
     public function run(Event $event): void
     {
         $accountId = $event->getAccountId();
+        $entity = $this->getContextObject();
 
         $app = Helper::getAppByAccountId($accountId);
 
@@ -127,13 +128,11 @@ abstract class AbstractHandler
 
         $ecomApi = new EcomApi();
         $ecomApi->setLogger($this->getLogger());
-        $check = new Check();
+        $check = new Check($event->getMeta()->getType(), $entity?->id);
 
         $href = $event->getMeta()->getHref();
 
         $jsonApi = $this->getJsonApi($accountId);
-
-        $entity = $this->getContextObject();
 
         $callbackUrl = $this->fetchCallbackUrl();
         $check->setCallbackUrl($callbackUrl);
